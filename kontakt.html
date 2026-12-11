@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="bs">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kursevi IPI - Kontakt</title>
+        <script>
+            if (localStorage.getItem("ipi_wp1_dark_mode") === "1") {
+                document.documentElement.classList.add("dark-theme");
+            }
+        </script>
+        <link rel="stylesheet" href="css/izgled.css" type="text/css">
+        <link rel="icon" href="favicon.ico">
+    </head>
+    <body>
+        <header>
+            <div class="header-top">
+                <a href="index.html" class="logo-link">
+                    <img src="slike/logo-ipi.png" alt="Kursevi IPI">
+                </a>
+                <div class="header-right">
+                    <button type="button" class="theme-toggle-btn" id="themeToggleBtn">🌙 Tamni mod</button>
+                    <div class="header-badge">Akademska 2025/2026</div>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="">O kursevima</a></li>
+                    <li><a href="popis.html" class="">Popis kurseva</a></li>
+                    <li><a href="raspored.html" class="">Raspored kurseva</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false">Student Fun Zone &#9662;</a>
+                        <ul class="submenu">
+                            <li><a target="_top" href="StudentFunZone.html?app=bingo.html">Bingo</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kviz.html">Kviz</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kanban.html">Kanban ploča</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=visionboard.html">Vision Board</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html" class="active">Kontakt</a></li>
+                </ul>
+            </nav>
+        </header>
+        <article>
+            <h2>Kontakt</h2>
+            <img src="slike/srce.jpg" alt="IPI Akademija">
+            <p>Do IPI akademije se može doći javnim gradskim prevozom ili taksijem.</p>
+            <p><strong>Adresa:</strong><br>
+            Internacionalna poslovno-informaciona akademija Tuzla<br>
+            Kulina bana br. 2 (Skver)<br>
+            Tuzla 75000, Bosna i Hercegovina<br>
+            <a href="mailto:info@ipi-akademija.ba">info@ipi-akademija.ba</a></p>
+            <form class="form-box" onsubmit="event.preventDefault(); alert('Upit je uspješno poslan.'); this.reset();" style="max-width:520px;padding:22px;">
+                <h3 style="margin-top:0;">Pošaljite upit</h3>
+                <p><label style="display:block;font-weight:700;margin-bottom:4px;">Ime i prezime:</label>
+                <input type="text" required style="width:100%;padding:9px 12px;border-radius:7px;"></p>
+                <p><label style="display:block;font-weight:700;margin-bottom:4px;">E-mail:</label>
+                <input type="email" required style="width:100%;padding:9px 12px;border-radius:7px;"></p>
+                <p><label style="display:block;font-weight:700;margin-bottom:4px;">Poruka:</label>
+                <textarea rows="4" required style="width:100%;padding:9px 12px;border-radius:7px;"></textarea></p>
+                <button type="submit" class="btn-proj">Pošalji upit</button>
+            </form>
+        </article>
+        <footer>
+            <p>&copy; 2025/2026 Internacionalna poslovno-informaciona akademija Tuzla | Web programiranje</p>
+        </footer>
+        <script src="js/projekat-akcije.js"></script>
+    </body>
+</html>

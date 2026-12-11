@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="bs">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Student Fun Zone - Kviz</title>
+        <script>
+            if (new URLSearchParams(location.search).get("embedded") === "1") document.documentElement.classList.add("embedded-app");
+            if (localStorage.getItem("ipi_wp1_dark_mode") === "1") {
+                document.documentElement.classList.add("dark-theme");
+            }
+        </script>
+        <link rel="stylesheet" href="css/izgled.css" type="text/css">
+        <link rel="icon" href="favicon.ico">
+    </head>
+    <body>
+        <header>
+            <div class="header-top">
+                <a href="index.html" class="logo-link">
+                    <img src="slike/logo-ipi.png" alt="Kursevi IPI">
+                </a>
+                <div class="header-right">
+                    <button type="button" class="theme-toggle-btn" id="themeToggleBtn">🌙 Tamni mod</button>
+                    <div class="header-badge">Akademska 2025/2026</div>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="">O kursevima</a></li>
+                    <li><a href="popis.html" class="">Popis kurseva</a></li>
+                    <li><a href="raspored.html" class="">Raspored kurseva</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="active dropdown-toggle" aria-haspopup="true" aria-expanded="false">Student Fun Zone &#9662;</a>
+                        <ul class="submenu">
+                            <li><a target="_top" href="StudentFunZone.html?app=bingo.html">Bingo</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kviz.html">Kviz</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kanban.html">Kanban ploča</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=visionboard.html">Vision Board</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html" class="">Kontakt</a></li>
+                </ul>
+            </nav>
+        </header>
+        <article style="max-width:780px;">
+            <h2>Kviz znanja</h2>
+            <form id="kvizForm">
+                <div class="quiz-q" style="padding:15px 18px;margin-bottom:14px;">
+                    <h3 style="margin-top:0;">1. Šta označava skraćenica HTML?</h3>
+                    <label style="display:block;margin:6px 0;"><input type="radio" name="q1" value="a"> Hyper Text Markup Language</label>
+                    <label style="display:block;margin:6px 0;"><input type="radio" name="q1" value="b"> High Text Markdown Language</label>
+                    <label style="display:block;margin:6px 0;"><input type="radio" name="q1" value="c"> Hyperlink Text Mode Language</label>
+                </div>
+                <div class="quiz-q" style="padding:15px 18px;margin-bottom:14px;">
+                    <h3 style="margin-top:0;">2. Koje oznake se koriste za liste u HTML-u?</h3>
+                    <label style="display:block;margin:6px 0;"><input type="checkbox" name="q2" value="a"> &lt;ul&gt;</label>
+                    <label style="display:block;margin:6px 0;"><input type="checkbox" name="q2" value="b"> &lt;ol&gt;</label>
+                    <label style="display:block;margin:6px 0;"><input type="checkbox" name="q2" value="c"> &lt;li&gt;</label>
+                    <label style="display:block;margin:6px 0;"><input type="checkbox" name="q2" value="d"> &lt;hr&gt;</label>
+                </div>
+                <div class="quiz-q" style="padding:15px 18px;margin-bottom:14px;">
+                    <h3 style="margin-top:0;">3. Koji atribut definiše putanju slike kod &lt;img&gt; oznake?</h3>
+                    <label style="display:block;margin:6px 0;"><input type="radio" name="q3" value="a"> href</label>
+                    <label style="display:block;margin:6px 0;"><input type="radio" name="q3" value="b"> src</label>
+                    <label style="display:block;margin:6px 0;"><input type="radio" name="q3" value="c"> path</label>
+                </div>
+                <div class="quiz-q" style="padding:15px 18px;margin-bottom:16px;">
+                    <h3 style="margin-top:0;">4. Koja CSS svojstva utiču na razmak i rubove?</h3>
+                    <label style="display:block;margin:6px 0;"><input type="checkbox" name="q4" value="a"> margin</label>
+                    <label style="display:block;margin:6px 0;"><input type="checkbox" name="q4" value="b"> padding</label>
+                    <label style="display:block;margin:6px 0;"><input type="checkbox" name="q4" value="c"> border</label>
+                    <label style="display:block;margin:6px 0;"><input type="checkbox" name="q4" value="d"> loop</label>
+                </div>
+                <button type="button" class="btn-proj" onclick="provjeriKviz()">Provjeri odgovore</button>
+                <button type="button" class="btn-proj btn-sec" onclick="document.getElementById('kvizForm').reset();document.getElementById('kvizRezultat').textContent='';">Poništi</button>
+                <p id="kvizRezultat" style="font-weight:800;margin-top:14px;color:var(--blue-light);font-size:15.5px;"></p>
+            </form>
+            <script>
+                function provjeriKviz() {
+                    let bodovi = 0;
+                    const tacno = { q1: ["a"], q2: ["a", "b", "c"], q3: ["b"], q4: ["a", "b", "c"] };
+                    for (let k in tacno) {
+                        const sel = Array.from(document.querySelectorAll('[name="' + k + '"]:checked')).map(i => i.value);
+                        if (sel.length === tacno[k].length && tacno[k].every(v => sel.includes(v))) bodovi++;
+                    }
+                    document.getElementById("kvizRezultat").textContent = "Rezultat: " + bodovi + " / 4";
+                }
+            </script>
+        </article>
+        <footer>
+            <p>&copy; 2025/2026 Internacionalna poslovno-informaciona akademija Tuzla | Web programiranje</p>
+        </footer>
+        <script src="js/projekat-akcije.js"></script>
+    </body>
+</html>

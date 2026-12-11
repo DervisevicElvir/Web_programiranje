@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="bs">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Student Fun Zone - Bingo</title>
+        <script>
+            if (new URLSearchParams(location.search).get("embedded") === "1") document.documentElement.classList.add("embedded-app");
+            if (localStorage.getItem("ipi_wp1_dark_mode") === "1") {
+                document.documentElement.classList.add("dark-theme");
+            }
+        </script>
+        <link rel="stylesheet" href="css/izgled.css" type="text/css">
+        <link rel="icon" href="favicon.ico">
+    </head>
+    <body>
+        <header>
+            <div class="header-top">
+                <a href="index.html" class="logo-link">
+                    <img src="slike/logo-ipi.png" alt="Kursevi IPI">
+                </a>
+                <div class="header-right">
+                    <button type="button" class="theme-toggle-btn" id="themeToggleBtn">🌙 Tamni mod</button>
+                    <div class="header-badge">Akademska 2025/2026</div>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="">O kursevima</a></li>
+                    <li><a href="popis.html" class="">Popis kurseva</a></li>
+                    <li><a href="raspored.html" class="">Raspored kurseva</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="active dropdown-toggle" aria-haspopup="true" aria-expanded="false">Student Fun Zone &#9662;</a>
+                        <ul class="submenu">
+                            <li><a target="_top" href="StudentFunZone.html?app=bingo.html">Bingo</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kviz.html">Kviz</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kanban.html">Kanban ploča</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=visionboard.html">Vision Board</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html" class="">Kontakt</a></li>
+                </ul>
+            </nav>
+        </header>
+        <article style="text-align:center;">
+            <h2 style="justify-content:center;">BINGO</h2>
+            <p>Pronađi nekoga ko...</p>
+            <table class="data-table" style="max-width:780px;margin:14px auto;">
+                <tbody>
+                    <tr><td>Putovao je van zemlje.</td><td>Letio je avionom.</td><td>Ima više od troje braće i sestara.</td><td>Ima pet ili više kućnih ljubimaca.</td><td>Voli jesti kisele krastavce.</td></tr>
+                    <tr><td>Igra košarku.</td><td>Voli Disney crtane filmove.</td><td>Voli crtati.</td><td>Voli HTML.</td><td>Zna roniti.</td></tr>
+                    <tr><td>Omiljena boja je narančasta.</td><td>Ne voli plažu.</td><td style="background:var(--blue-soft);font-weight:800;">SLOBODAN PROSTOR</td><td>Dobar je u matematici.</td><td>Nema kućne ljubimce.</td></tr>
+                    <tr><td>Ne voli čokoladu.</td><td>Boji se pauka.</td><td>Voli peći kolačiće.</td><td>Svira instrument.</td><td>Alergičan je na mačke ili pse.</td></tr>
+                    <tr><td>Slavi rođendan u oktobru.</td><td>Voli jesti sir.</td><td>Igra online igre.</td><td>Ne voli pizzu.</td><td>Voli pjevati.</td></tr>
+                </tbody>
+            </table>
+            <p>Skupi 5 potpisa zaredom — BINGO!</p>
+        </article>
+        <footer>
+            <p>&copy; 2025/2026 Internacionalna poslovno-informaciona akademija Tuzla | Web programiranje</p>
+        </footer>
+        <script src="js/projekat-akcije.js"></script>
+    </body>
+</html>
