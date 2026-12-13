@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="bs">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Vision Board</title>
+        <script>
+            if (new URLSearchParams(location.search).get("embedded") === "1") document.documentElement.classList.add("embedded-app");
+            if (localStorage.getItem("ipi_wp1_dark_mode") === "1") {
+                document.documentElement.classList.add("dark-theme");
+            }
+        </script>
+        <link rel="stylesheet" href="css/izgled.css" type="text/css">
+        <link rel="icon" href="favicon.ico">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    </head>
+    <body>
+        <header>
+            <div class="header-top">
+                <a href="index.html" class="logo-link">
+                    <img src="slike/logo-ipi.png" alt="Kursevi IPI">
+                </a>
+                <div class="header-right">
+                    <button type="button" class="theme-toggle-btn" id="themeToggleBtn">🌙 Tamni mod</button>
+                    <div class="header-badge">Akademska 2025/2026</div>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="">O kursevima</a></li>
+                    <li><a href="popis.html" class="">Popis kurseva</a></li>
+                    <li><a href="raspored.html" class="">Raspored kurseva</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="active dropdown-toggle" aria-haspopup="true" aria-expanded="false">Student Fun Zone &#9662;</a>
+                        <ul class="submenu">
+                            <li><a target="_top" href="StudentFunZone.html?app=bingo.html">Bingo</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kviz.html">Kviz</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kanban.html">Kanban ploča</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=visionboard.html">Vision Board</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html" class="">Kontakt</a></li>
+                </ul>
+            </nav>
+        </header>
+        <article>
+            <h2 style="justify-content:center;">Vision Board</h2>
+            <div class="tool-bar">
+                <button type="button" class="btn-proj" id="vbAddNote">+ Post It</button>
+                <button type="button" class="btn-proj" id="vbAddImg">+ Slika</button>
+                <button type="button" class="btn-proj" id="vbAddQuote">+ Citat</button>
+                <button type="button" class="btn-proj" id="vbSave">Snimi (localStorage)</button>
+                <button type="button" class="btn-proj btn-sec" id="vbClear">Očisti ploču</button>
+                <button type="button" class="btn-proj" onclick="exportElementAsPNG('vbBoard', 'vision_board.png')">Snimi kao PNG</button>
+                <button type="button" class="btn-proj" onclick="exportElementAsPDF('vbBoard', 'vision_board.pdf')">Snimi kao PDF</button>
+                <button type="button" class="btn-proj btn-mail" data-open-mail>Pošalji mailom</button>
+            </div>
+            <div id="vbBoard" style="position:relative;width:100%;height:480px;background:#e2e8f0 url('slike/pluto.jpg') center/cover;border:3px solid #0f172a;border-radius:10px;overflow:hidden;box-shadow:inset 0 3px 14px rgba(0,0,0,0.28);"></div>
+            <style>
+                .vb-card { position:absolute;padding:10px 24px 10px 12px;border-radius:8px;cursor:move;user-select:none;box-shadow:0 4px 10px rgba(0,0,0,0.28);color:#0f172a; }
+                .vb-note { background:#fef08a;min-width:120px;min-height:60px;outline:none; }
+                .vb-quote { background:#eff6ff;border-left:4px solid #1d4ed8;font-family:Georgia,serif;font-style:italic;max-width:225px;text-align:center;outline:none; }
+                .vb-img { background:#ffffff;padding:6px; }
+                .vb-img img { width:110px;display:block;border-radius:5px; }
+                .vb-x { position:absolute;top:2px;right:6px;background:none;border:none;color:#0f172a;font-weight:bold;font-size:15px;cursor:pointer; }
+            </style>
+            <script>
+                (function () {
+                    const board = document.getElementById("vbBoard");
+                    const colors = ["#fef08a", "#dbeafe", "#e0f2fe", "#ede9fe", "#ffedd5"];
+                    const imgs = ["slike/slika1.png", "slike/slika2.png", "slike/slika3.jpg", "slike/slika4.png"];
+                    const quotes = [
+                        "“Svaka dovoljno napredna tehnologija jednaka je magiji.” – Arthur C. Clarke",
+                        "“Jednostavnost je preduslov pouzdanosti.” – Edsger W. Dijkstra"
+                    ];
+
+                    function bindDrag(el) {
+                        let del = el.querySelector(".vb-x");
+                        if (!del) {
+                            del = document.createElement("button");
+                            del.type = "button";
+                            del.className = "vb-x";
+                            del.textContent = "×";
+                            el.appendChild(del);
+                        }
+                        del.addEventListener("click", e => { e.stopPropagation(); el.remove(); });
+                        el.addEventListener("mousedown", e => {
+                            if (e.target === del) return;
+                            const ox = e.clientX - el.offsetLeft;
+                            const oy = e.clientY - el.offsetTop;
+                            const move = ev => {
+                                el.style.left = Math.max(0, ev.clientX - ox) + "px";
+                                el.style.top = Math.max(0, ev.clientY - oy) + "px";
+                            };
+                            const up = () => {
+                                document.removeEventListener("mousemove", move);
+                                document.removeEventListener("mouseup", up);
+                            };
+                            document.addEventListener("mousemove", move);
+                            document.addEventListener("mouseup", up);
+                        });
+                    }
+
+                    document.getElementById("vbAddNote").addEventListener("click", () => {
+                        const d = document.createElement("div");
+                        d.className = "vb-card vb-note";
+                        d.contentEditable = "true";
+                        d.style.background = colors[Math.floor(Math.random() * colors.length)];
+                        d.style.left = (30 + Math.random() * 350) + "px";
+                        d.style.top = (30 + Math.random() * 240) + "px";
+                        d.textContent = "Nova bilješka...";
+                        bindDrag(d);
+                        board.appendChild(d);
+                    });
+
+                    document.getElementById("vbAddImg").addEventListener("click", () => {
+                        const d = document.createElement("div");
+                        d.className = "vb-card vb-img";
+                        d.style.left = (40 + Math.random() * 320) + "px";
+                        d.style.top = (40 + Math.random() * 220) + "px";
+                        const im = document.createElement("img");
+                        im.src = imgs[Math.floor(Math.random() * imgs.length)];
+                        d.appendChild(im);
+                        bindDrag(d);
+                        board.appendChild(d);
+                    });
+
+                    document.getElementById("vbAddQuote").addEventListener("click", () => {
+                        const d = document.createElement("div");
+                        d.className = "vb-card vb-quote";
+                        d.contentEditable = "true";
+                        d.style.left = (60 + Math.random() * 300) + "px";
+                        d.style.top = (60 + Math.random() * 220) + "px";
+                        d.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+                        bindDrag(d);
+                        board.appendChild(d);
+                    });
+
+                    document.getElementById("vbSave").addEventListener("click", () => {
+                        const items = Array.from(board.children).map(el => ({
+                            cls: el.className,
+                            bg: el.style.background,
+                            html: el.innerHTML,
+                            left: el.style.left,
+                            top: el.style.top,
+                            edit: el.isContentEditable
+                        }));
+                        localStorage.setItem("ipi_wp1_visionboard", JSON.stringify(items));
+                        alert("Vision Board je sačuvan u localStorage.");
+                    });
+
+                    document.getElementById("vbClear").addEventListener("click", () => {
+                        board.innerHTML = "";
+                        localStorage.removeItem("ipi_wp1_visionboard");
+                    });
+
+                    const raw = localStorage.getItem("ipi_wp1_visionboard");
+                    if (raw) {
+                        JSON.parse(raw).forEach(it => {
+                            const d = document.createElement("div");
+                            d.className = it.cls;
+                            if (it.bg) d.style.background = it.bg;
+                            d.innerHTML = it.html;
+                            d.style.left = it.left;
+                            d.style.top = it.top;
+                            if (it.edit) d.contentEditable = "true";
+                            bindDrag(d);
+                            board.appendChild(d);
+                        });
+                    }
+                })();
+            </script>
+        </article>
+        <footer>
+            <p>&copy; 2025/2026 Internacionalna poslovno-informaciona akademija Tuzla | Web programiranje</p>
+        </footer>
+        <script src="js/projekat-akcije.js"></script>
+    </body>
+</html>

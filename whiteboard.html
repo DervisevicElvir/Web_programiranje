@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="bs">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Interaktivni Whiteboard</title>
+        <script>
+            if (new URLSearchParams(location.search).get("embedded") === "1") document.documentElement.classList.add("embedded-app");
+            if (localStorage.getItem("ipi_wp1_dark_mode") === "1") {
+                document.documentElement.classList.add("dark-theme");
+            }
+        </script>
+        <link rel="stylesheet" href="css/izgled.css" type="text/css">
+        <link rel="icon" href="favicon.ico">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    </head>
+    <body>
+        <header>
+            <div class="header-top">
+                <a href="index.html" class="logo-link">
+                    <img src="slike/logo-ipi.png" alt="Kursevi IPI">
+                </a>
+                <div class="header-right">
+                    <button type="button" class="theme-toggle-btn" id="themeToggleBtn">🌙 Tamni mod</button>
+                    <div class="header-badge">Akademska 2025/2026</div>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="">O kursevima</a></li>
+                    <li><a href="popis.html" class="">Popis kurseva</a></li>
+                    <li><a href="raspored.html" class="">Raspored kurseva</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="active dropdown-toggle" aria-haspopup="true" aria-expanded="false">Student Fun Zone &#9662;</a>
+                        <ul class="submenu">
+                            <li><a target="_top" href="StudentFunZone.html?app=bingo.html">Bingo</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kviz.html">Kviz</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kanban.html">Kanban ploča</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=visionboard.html">Vision Board</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html" class="">Kontakt</a></li>
+                </ul>
+            </nav>
+        </header>
+        <article style="text-align:center;">
+            <h2 style="justify-content:center;">Interaktivni Whiteboard</h2>
+            <div class="tool-bar">
+                <label>Boja: <input type="color" id="wbColor" value="#1d4ed8"></label>
+                <label>Četka: <input type="range" id="wbSize" min="1" max="24" value="4"></label>
+                <button type="button" class="btn-proj" id="wbEraser">Briši</button>
+                <button type="button" class="btn-proj btn-sec" id="wbClear">Čista ploča</button>
+                <button type="button" class="btn-proj" onclick="exportElementAsPNG('wbCapture', 'whiteboard.png')">Snimi kao PNG</button>
+                <button type="button" class="btn-proj" onclick="exportElementAsPDF('wbCapture', 'whiteboard.pdf')">Snimi kao PDF</button>
+                <button type="button" class="btn-proj btn-mail" data-open-mail>Pošalji mailom</button>
+            </div>
+            <div id="wbCapture" style="display:inline-block;max-width:100%;">
+                <canvas id="wbCanvas" width="880" height="440" style="background:#ffffff;border:3px solid #0f172a;border-radius:10px;max-width:100%;height:auto;touch-action:none;cursor:url('slike/marker.png') 0 30, crosshair;"></canvas>
+            </div>
+            <script>
+                (function () {
+                    const c = document.getElementById("wbCanvas");
+                    const ctx = c.getContext("2d");
+                    const col = document.getElementById("wbColor");
+                    const sz = document.getElementById("wbSize");
+                    const er = document.getElementById("wbEraser");
+                    const cl = document.getElementById("wbClear");
+                    let active = false, erase = false;
+
+                    function coords(e) {
+                        const r = c.getBoundingClientRect();
+                        const cx = e.clientX || (e.touches && e.touches[0].clientX);
+                        const cy = e.clientY || (e.touches && e.touches[0].clientY);
+                        return { x: (cx - r.left) * (c.width / r.width), y: (cy - r.top) * (c.height / r.height) };
+                    }
+
+                    c.addEventListener("mousedown", e => { active = true; const p = coords(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+                    c.addEventListener("mousemove", e => {
+                        if (!active) return;
+                        const p = coords(e);
+                        ctx.lineWidth = sz.value;
+                        ctx.lineCap = "round";
+                        ctx.strokeStyle = erase ? "#ffffff" : col.value;
+                        ctx.lineTo(p.x, p.y);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                    });
+                    window.addEventListener("mouseup", () => { active = false; ctx.beginPath(); });
+                    c.addEventListener("touchstart", e => { active = true; const p = coords(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+                    c.addEventListener("touchmove", e => {
+                        if (!active) return;
+                        const p = coords(e);
+                        ctx.lineWidth = sz.value;
+                        ctx.lineCap = "round";
+                        ctx.strokeStyle = erase ? "#ffffff" : col.value;
+                        ctx.lineTo(p.x, p.y);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        e.preventDefault();
+                    }, { passive: false });
+                    c.addEventListener("touchend", () => { active = false; ctx.beginPath(); });
+
+                    er.addEventListener("click", () => { erase = !erase; er.textContent = erase ? "Piši" : "Briši"; });
+                    cl.addEventListener("click", () => ctx.clearRect(0, 0, c.width, c.height));
+                })();
+            </script>
+        </article>
+        <footer>
+            <p>&copy; 2025/2026 Internacionalna poslovno-informaciona akademija Tuzla | Web programiranje</p>
+        </footer>
+        <script src="js/projekat-akcije.js"></script>
+    </body>
+</html>

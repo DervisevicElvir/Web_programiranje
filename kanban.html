@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="bs">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kanban ploča</title>
+        <script>
+            if (new URLSearchParams(location.search).get("embedded") === "1") document.documentElement.classList.add("embedded-app");
+            if (localStorage.getItem("ipi_wp1_dark_mode") === "1") {
+                document.documentElement.classList.add("dark-theme");
+            }
+        </script>
+        <link rel="stylesheet" href="css/izgled.css" type="text/css">
+        <link rel="icon" href="favicon.ico">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    </head>
+    <body>
+        <header>
+            <div class="header-top">
+                <a href="index.html" class="logo-link">
+                    <img src="slike/logo-ipi.png" alt="Kursevi IPI">
+                </a>
+                <div class="header-right">
+                    <button type="button" class="theme-toggle-btn" id="themeToggleBtn">🌙 Tamni mod</button>
+                    <div class="header-badge">Akademska 2025/2026</div>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="">O kursevima</a></li>
+                    <li><a href="popis.html" class="">Popis kurseva</a></li>
+                    <li><a href="raspored.html" class="">Raspored kurseva</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="active dropdown-toggle" aria-haspopup="true" aria-expanded="false">Student Fun Zone &#9662;</a>
+                        <ul class="submenu">
+                            <li><a target="_top" href="StudentFunZone.html?app=bingo.html">Bingo</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kviz.html">Kviz</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kanban.html">Kanban ploča</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=visionboard.html">Vision Board</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html" class="">Kontakt</a></li>
+                </ul>
+            </nav>
+        </header>
+        <article>
+            <h2 style="justify-content:center;">Kanban ploča</h2>
+            <div class="tool-bar">
+                <button type="button" class="btn-proj" id="kbAddBtn">Dodaj zadatak</button>
+                <button type="button" class="btn-proj btn-sec" id="kbClearBtn">Očisti ploču</button>
+                <button type="button" class="btn-proj" onclick="exportElementAsPNG('kbBoard', 'kanban_ploca.png')">Snimi kao PNG</button>
+                <button type="button" class="btn-proj" onclick="exportElementAsPDF('kbBoard', 'kanban_ploca.pdf')">Snimi kao PDF</button>
+                <button type="button" class="btn-proj btn-mail" data-open-mail>Pošalji mailom</button>
+            </div>
+
+            <div id="kbAddModal" class="proj-modal">
+                <div class="proj-modal-box">
+                    <h3>Dodaj zadatak</h3>
+                    <input type="text" id="kbTaskInput" placeholder="Naziv zadatka...">
+                    <div class="proj-modal-actions">
+                        <button type="button" class="btn-proj" id="kbConfirmAdd">Dodaj</button>
+                        <button type="button" class="btn-proj btn-sec" id="kbCancelAdd">Poništi</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="kbClearModal" class="proj-modal">
+                <div class="proj-modal-box">
+                    <h3>Očisti ploču?</h3>
+                    <p style="margin:0;font-size:13px;color:var(--muted);">Svi zadaci u svim kolonama će biti uklonjeni.</p>
+                    <div class="proj-modal-actions" style="margin-top:14px;">
+                        <button type="button" class="btn-proj" id="kbConfirmClear">Očisti</button>
+                        <button type="button" class="btn-proj btn-sec" id="kbCancelClear">Poništi</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="kbBoard" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;">
+                <div class="kb-col" data-col="todo" style="border-top:5px solid #2563eb;">
+                    <h3 style="text-align:center;margin-top:0;">To Do</h3>
+                    <div class="kb-drop" style="min-height:240px;"></div>
+                </div>
+                <div class="kb-col" data-col="progress" style="border-top:5px solid #3b82f6;">
+                    <h3 style="text-align:center;margin-top:0;">In Progress</h3>
+                    <div class="kb-drop" style="min-height:240px;"></div>
+                </div>
+                <div class="kb-col" data-col="done" style="border-top:5px solid #0f172a;">
+                    <h3 style="text-align:center;margin-top:0;">Done</h3>
+                    <div class="kb-drop" style="min-height:240px;"></div>
+                </div>
+            </div>
+            <style>
+                .kb-dragging { opacity:0.5; }
+            </style>
+            <script>
+                (function () {
+                    const addModal = document.getElementById("kbAddModal");
+                    const clearModal = document.getElementById("kbClearModal");
+                    const input = document.getElementById("kbTaskInput");
+
+                    function makeTask(txt) {
+                        const card = document.createElement("div");
+                        card.className = "kb-card";
+                        card.textContent = txt;
+                        card.draggable = true;
+                        card.addEventListener("dragstart", () => card.classList.add("kb-dragging"));
+                        card.addEventListener("dragend", () => card.classList.remove("kb-dragging"));
+                        return card;
+                    }
+
+                    document.getElementById("kbAddBtn").addEventListener("click", () => {
+                        addModal.style.display = "block";
+                        input.value = "";
+                        input.focus();
+                    });
+                    document.getElementById("kbCancelAdd").addEventListener("click", () => addModal.style.display = "none");
+                    document.getElementById("kbConfirmAdd").addEventListener("click", () => {
+                        const val = input.value.trim();
+                        if (!val) return;
+                        document.querySelector('[data-col="todo"] .kb-drop').appendChild(makeTask(val));
+                        addModal.style.display = "none";
+                    });
+
+                    document.querySelectorAll(".kb-drop").forEach(zone => {
+                        zone.addEventListener("dragover", e => {
+                            e.preventDefault();
+                            const drag = document.querySelector(".kb-dragging");
+                            if (drag) zone.appendChild(drag);
+                        });
+                    });
+
+                    document.getElementById("kbClearBtn").addEventListener("click", () => clearModal.style.display = "block");
+                    document.getElementById("kbCancelClear").addEventListener("click", () => clearModal.style.display = "none");
+                    document.getElementById("kbConfirmClear").addEventListener("click", () => {
+                        document.querySelectorAll(".kb-drop").forEach(z => z.innerHTML = "");
+                        clearModal.style.display = "none";
+                    });
+                })();
+            </script>
+        </article>
+        <footer>
+            <p>&copy; 2025/2026 Internacionalna poslovno-informaciona akademija Tuzla | Web programiranje</p>
+        </footer>
+        <script src="js/projekat-akcije.js"></script>
+    </body>
+</html>
