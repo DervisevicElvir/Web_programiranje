@@ -1,0 +1,7 @@
+Integracija Student Fun Zone
+
+StudentFunZone.html je zajednički okvir. 
+Linkovi za Bingo, Kviz, Kanban, Vision Board, Whiteboard i Akvarijum vode na StudentFunZone.html
+Roditeljska stranica provjerava dozvoljeni naziv aplikacije i učitava odgovarajuću stranicu u iframe. 
+Parametar embedded=1 sakriva ponovljeno zaglavlje/navigaciju/footer unutar iframe-a.
+Dugme "Zatvori aplikaciju" vraća na pregled kartica. Direktno otvaranje pojedinačnih HTML fajlova i dalje je moguće radi testiranja.
