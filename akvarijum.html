@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="bs">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Akvarijum - Student Fun Zone</title>
+        <script>
+            if (new URLSearchParams(location.search).get("embedded") === "1") document.documentElement.classList.add("embedded-app");
+            if (localStorage.getItem("ipi_wp1_dark_mode") === "1") {
+                document.documentElement.classList.add("dark-theme");
+            }
+        </script>
+        <link rel="stylesheet" href="css/izgled.css" type="text/css">
+        <link rel="icon" href="favicon.ico">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    </head>
+    <body>
+        <header>
+            <div class="header-top">
+                <a href="index.html" class="logo-link">
+                    <img src="slike/logo-ipi.png" alt="Kursevi IPI">
+                </a>
+                <div class="header-right">
+                    <button type="button" class="theme-toggle-btn" id="themeToggleBtn">🌙 Tamni mod</button>
+                    <div class="header-badge">Akademska 2025/2026</div>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="">O kursevima</a></li>
+                    <li><a href="popis.html" class="">Popis kurseva</a></li>
+                    <li><a href="raspored.html" class="">Raspored kurseva</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="active dropdown-toggle" aria-haspopup="true" aria-expanded="false">Student Fun Zone &#9662;</a>
+                        <ul class="submenu">
+                            <li><a target="_top" href="StudentFunZone.html?app=bingo.html">Bingo</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kviz.html">Kviz</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kanban.html">Kanban ploča</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=visionboard.html">Vision Board</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html" class="">Kontakt</a></li>
+                </ul>
+            </nav>
+        </header>
+        <article>
+            <h2 style="justify-content:center;">Interaktivni Akvarijum</h2>
+            <div class="tool-bar">
+                <label>Vrsta ribe:
+                    <select id="aqFishSelect">
+                        <option value="🐠|Klovn riba|sredina">🐠 Klovn riba (sredina)</option>
+                        <option value="🐡|Napuhnuta riba|dno">🐡 Napuhnuta riba (dno)</option>
+                        <option value="🐟|Plava ribica|povrsina">🐟 Plava ribica (površina)</option>
+                        <option value="🦈|Morski pasić|povrsina">🦈 Morski pasić (površina)</option>
+                        <option value="🐙|Hobotnica|dno">🐙 Hobotnica (dno)</option>
+                        <option value="🦐|Škamp|dno">🦐 Škamp (dno)</option>
+                    </select>
+                </label>
+                <button type="button" class="btn-proj" id="aqAddFish">+ Dodaj ribu</button>
+
+                <label>Biljka / dekoracija:
+                    <select id="aqDecoSelect">
+                        <option value="🌿|Morska trava|dno">🌿 Morska trava</option>
+                        <option value="🪨|Kamenčići|dno">🪨 Kamenčići</option>
+                        <option value="🐚|Školjka|dno">🐚 Školjka</option>
+                        <option value="🪸|Koral|sredina">🪸 Koral</option>
+                    </select>
+                </label>
+                <button type="button" class="btn-proj" id="aqAddDeco">+ Dodaj dekoraciju</button>
+
+                <label>Voda / pozadina:
+                    <select id="aqWaterSelect">
+                        <option value="linear-gradient(180deg,#60a5fa 0%,#1d4ed8 76%,#e8d29b 76%,#d2b473 100%)">Kraljevsko plava</option>
+                        <option value="linear-gradient(180deg,#5ec8e5 0%,#1d7fa8 76%,#e8d29b 76%,#d2b473 100%)">Tirkizna voda</option>
+                        <option value="linear-gradient(180deg,#3b82f6 0%,#1e3a8a 76%,#e8d29b 76%,#d2b473 100%)">Duboki okean</option>
+                        <option value="linear-gradient(180deg,#6366f1 0%,#1e1b4b 76%,#e8d29b 76%,#d2b473 100%)">Noćni akvarijum</option>
+                    </select>
+                </label>
+
+                <button type="button" class="btn-proj" id="aqToggleSwim">Plivanje: UKLJUČENO</button>
+                <button type="button" class="btn-proj" id="aqBubbles">Mjehurići</button>
+                <button type="button" class="btn-proj" id="aqFeed">Nahrani ribe</button>
+                <button type="button" class="btn-proj" id="aqSave">Sačuvaj</button>
+                <button type="button" class="btn-proj btn-sec" id="aqClear">Očisti</button>
+                <button type="button" class="btn-proj" onclick="exportElementAsPNG('aqTank', 'akvarijum.png')">Snimi kao PNG</button>
+                <button type="button" class="btn-proj" onclick="exportElementAsPDF('aqTank', 'akvarijum.pdf')">Snimi kao PDF</button>
+                <button type="button" class="btn-proj btn-mail" data-open-mail>Pošalji mailom</button>
+            </div>
+
+            <div id="aqTank" style="position:relative;width:100%;height:500px;border-radius:12px;border:3px solid #0f172a;overflow:hidden;background:linear-gradient(180deg,#60a5fa 0%,#1d4ed8 76%,#e8d29b 76%,#d2b473 100%);box-shadow:inset 0 6px 20px rgba(0,0,0,0.28);">
+                <div class="aq-sunrays"></div>
+                <div style="position:absolute;left:12px;top:8px;font-size:11px;color:rgba(255,255,255,0.92);font-weight:bold;pointer-events:none;z-index:2;">Zona: Površina</div>
+                <div style="position:absolute;left:12px;top:37%;font-size:11px;color:rgba(255,255,255,0.92);font-weight:bold;pointer-events:none;z-index:2;">Zona: Sredina</div>
+                <div style="position:absolute;left:12px;bottom:86px;font-size:11px;color:rgba(255,255,255,0.95);font-weight:bold;pointer-events:none;z-index:2;">Zona: Dno</div>
+                <div style="position:absolute;left:0;right:0;bottom:0;height:80px;background:repeating-radial-gradient(circle at 12px 12px, rgba(120,85,40,0.2) 0, rgba(120,85,40,0.2) 2px, transparent 3px, transparent 14px);pointer-events:none;z-index:1;"></div>
+            </div>
+
+            <style>
+                .aq-sunrays {
+                    position: absolute;
+                    inset: 0;
+                    background: repeating-linear-gradient(105deg, rgba(255,255,255,0.09) 0px, rgba(255,255,255,0.09) 24px, transparent 24px, transparent 68px);
+                    pointer-events: none;
+                    animation: aqShimmer 9s ease-in-out infinite alternate;
+                }
+                @keyframes aqShimmer {
+                    0% { opacity: 0.45; transform: translateX(-10px); }
+                    100% { opacity: 0.85; transform: translateX(10px); }
+                }
+                .aq-item {
+                    position: absolute;
+                    cursor: grab;
+                    user-select: none;
+                    font-size: 36px;
+                    line-height: 1;
+                    padding: 4px;
+                    border-radius: 10px;
+                    z-index: 5;
+                    will-change: transform, left, top;
+                }
+                .aq-item:active { cursor: grabbing; }
+                .aq-item:hover { background: rgba(255,255,255,0.18); }
+                .aq-sprite {
+                    display: inline-block;
+                    transform-origin: center center;
+                    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.28));
+                }
+                .aq-item[data-kind="fish"].is-swimming .aq-sprite {
+                    animation: aqFishWiggle 1.1s ease-in-out infinite alternate;
+                }
+                .aq-item[data-kind="deco"] .aq-sprite {
+                    transform-origin: bottom center;
+                    animation: aqSeaweedSway 3.4s ease-in-out infinite alternate;
+                }
+                @keyframes aqFishWiggle {
+                    0%   { transform: scaleX(var(--facing, -1)) rotate(-4deg) translateY(-1px); }
+                    50%  { transform: scaleX(var(--facing, -1)) rotate(2deg) translateY(2px); }
+                    100% { transform: scaleX(var(--facing, -1)) rotate(-3deg) translateY(-1px); }
+                }
+                @keyframes aqSeaweedSway {
+                    0%   { transform: skewX(-4deg) rotate(-2deg); }
+                    100% { transform: skewX(4deg) rotate(2deg); }
+                }
+                .aq-del {
+                    position: absolute;
+                    top: -6px;
+                    right: -6px;
+                    width: 19px;
+                    height: 19px;
+                    border-radius: 50%;
+                    border: none;
+                    background: #0f172a;
+                    color: #93c5fd;
+                    font-size: 12px;
+                    font-weight: bold;
+                    line-height: 17px;
+                    padding: 0;
+                    cursor: pointer;
+                    display: none;
+                    z-index: 10;
+                }
+                .aq-item:hover .aq-del { display: block; }
+                .aq-bubble {
+                    position: absolute;
+                    bottom: 82px;
+                    border-radius: 50%;
+                    border: 1px solid rgba(255,255,255,0.9);
+                    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.85), rgba(255,255,255,0.18));
+                    pointer-events: none;
+                    z-index: 4;
+                    animation: aqRise 3.2s ease-in forwards;
+                }
+                @keyframes aqRise {
+                    0%   { transform: translateY(0) translateX(0) scale(0.65); opacity: 0.92; }
+                    50%  { transform: translateY(-195px) translateX(8px) scale(1.0); opacity: 0.78; }
+                    100% { transform: translateY(-395px) translateX(-6px) scale(1.25); opacity: 0; }
+                }
+                .aq-food {
+                    position: absolute;
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 50%;
+                    background: #f59e0b;
+                    border: 1px solid #92400e;
+                    pointer-events: none;
+                    z-index: 4;
+                }
+            </style>
+
+            
+        </article>
+        <footer>
+            <p>&copy; 2025/2026 Internacionalna poslovno-informaciona akademija Tuzla | Web programiranje</p>
+        </footer>
+        <script src="js/projekat-akcije.js"></script>
+    </body>
+</html>

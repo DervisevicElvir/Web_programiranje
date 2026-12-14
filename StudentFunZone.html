@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="bs">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Student Fun Zone - IPI Akademija</title>
+        <script>
+            if (localStorage.getItem("ipi_wp1_dark_mode") === "1") {
+                document.documentElement.classList.add("dark-theme");
+            }
+        </script>
+        <link rel="stylesheet" href="css/izgled.css" type="text/css">
+        <link rel="icon" href="favicon.ico">
+        <style>
+        .framework-viewer { margin: 28px 0; background: var(--surface); border: 1px solid var(--blue-border); border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(15,23,42,.10); }
+        .framework-viewer[hidden] { display: none; }
+        .framework-toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; background:var(--blue-tint); color:var(--navy); }
+        .framework-viewer iframe { display:block; width:100%; min-height:820px; border:0; background:var(--bg); }
+        @media(max-width:700px) { .framework-viewer iframe { min-height:1000px; } }
+    </style>
+</head>
+    <body>
+        <header>
+            <div class="header-top">
+                <a href="index.html" class="logo-link">
+                    <img src="slike/logo-ipi.png" alt="Kursevi IPI">
+                </a>
+                <div class="header-right">
+                    <button type="button" class="theme-toggle-btn" id="themeToggleBtn">🌙 Tamni mod</button>
+                    <div class="header-badge">Akademska 2025/2026</div>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="">O kursevima</a></li>
+                    <li><a href="popis.html" class="">Popis kurseva</a></li>
+                    <li><a href="raspored.html" class="">Raspored kurseva</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="active dropdown-toggle" aria-haspopup="true" aria-expanded="false">Student Fun Zone &#9662;</a>
+                        <ul class="submenu">
+                            <li><a target="_top" href="StudentFunZone.html?app=bingo.html">Bingo</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kviz.html">Kviz</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=kanban.html">Kanban ploča</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=visionboard.html">Vision Board</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a target="_top" href="StudentFunZone.html?app=akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html" class="">Kontakt</a></li>
+                </ul>
+            </nav>
+        </header>
+        <article>
+            <h2>Student Fun Zone</h2>
+            <p>Odaberite željenu aplikaciju direktno iz padajućeg menija Student Fun Zone u gornjoj navigaciji.</p>
+            <section class="framework-viewer" id="frameworkViewer" hidden aria-label="Student Fun Zone aplikacija">
+                <div class="framework-toolbar">
+                    <strong id="frameworkAppTitle">Odabrana aplikacija</strong>
+                    <button type="button" class="btn-proj btn-sec" id="closeFrameworkApp">Zatvori aplikaciju</button>
+                </div>
+                <iframe id="frameworkFrame" title="Student Fun Zone aplikacija" loading="lazy"></iframe>
+            </section>
+            <script>
+            (function () {
+                const params = new URLSearchParams(window.location.search);
+                const app = params.get('app');
+                const allowed = {
+                    'bingo.html': 'Bingo', 'kviz.html': 'Kviz',
+                    'kanban.html': 'Kanban ploča', 'visionboard.html': 'Vision Board',
+                    'whiteboard.html': 'Interaktivni Whiteboard', 'akvarijum.html': 'Akvarijum'
+                };
+                const viewer = document.getElementById('frameworkViewer');
+                const frame = document.getElementById('frameworkFrame');
+                if (app && Object.prototype.hasOwnProperty.call(allowed, app)) {
+                    viewer.hidden = false;
+                    document.getElementById('frameworkAppTitle').textContent = allowed[app];
+                    frame.src = app + '?embedded=1';
+                    document.querySelector('article > p').hidden = true;
+                }
+                document.getElementById('closeFrameworkApp').addEventListener('click', function () {
+                    window.location.href = 'StudentFunZone.html';
+                });
+            })();
+            </script>
+        </article>
+        <footer>
+            <p>&copy; 2025/2026 Internacionalna poslovno-informaciona akademija Tuzla | Web programiranje</p>
+        </footer>
+        <script src="js/projekat-akcije.js"></script>
+    </body>
+</html>
