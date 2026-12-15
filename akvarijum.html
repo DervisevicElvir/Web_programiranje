@@ -54,7 +54,7 @@
                         <option value="🐠|Klovn riba|sredina">🐠 Klovn riba (sredina)</option>
                         <option value="🐡|Napuhnuta riba|dno">🐡 Napuhnuta riba (dno)</option>
                         <option value="🐟|Plava ribica|povrsina">🐟 Plava ribica (površina)</option>
-                        <option value="🦈|Morski pasić|povrsina">🦈 Morski pasić (površina)</option>
+                        <option value="🐠|Riba leptir|povrsina">🐠 Riba leptir (površina)</option>
                         <option value="🐙|Hobotnica|dno">🐙 Hobotnica (dno)</option>
                         <option value="🦐|Škamp|dno">🦐 Škamp (dno)</option>
                     </select>
@@ -190,7 +190,250 @@
                 }
             </style>
 
-            
+            <script>
+                (function () {
+                    const tank = document.getElementById("aqTank");
+                    const waterSel = document.getElementById("aqWaterSelect");
+                    const swimBtn = document.getElementById("aqToggleSwim");
+                    const bubbleBtn = document.getElementById("aqBubbles");
+                    let swimmingEnabled = true;
+                    let bubbleTimer = null;
+                    let activeFood = [];
+
+                    function zoneBounds(zone) {
+                        if (zone === "povrsina") return { minY: 28, maxY: 120 };
+                        if (zone === "sredina") return { minY: 155, maxY: 275 };
+                        return { minY: 310, maxY: 385 };
+                    }
+
+                    function zoneTopPx(zone) {
+                        const b = zoneBounds(zone);
+                        return b.minY + Math.random() * (b.maxY - b.minY);
+                    }
+
+                    function createAqItem(emoji, title, zone, kind, xPx, yPx) {
+                        const el = document.createElement("div");
+                        el.className = "aq-item" + (kind === "fish" && swimmingEnabled ? " is-swimming" : "");
+                        el.dataset.kind = kind;
+                        el.dataset.zone = zone;
+                        el.dataset.emoji = emoji;
+                        el.dataset.title = title;
+                        el.title = title + " (" + zone + ")";
+
+                        const sprite = document.createElement("span");
+                        sprite.className = "aq-sprite";
+                        sprite.textContent = emoji;
+                        sprite.style.animationDelay = (-Math.random() * 2.5).toFixed(2) + "s";
+                        el.appendChild(sprite);
+
+                        const startDir = Math.random() < 0.5 ? 1 : -1;
+                        el._fish = {
+                            x: xPx !== undefined ? xPx : (70 + Math.random() * Math.max(120, tank.clientWidth - 150)),
+                            y: yPx !== undefined ? yPx : zoneTopPx(zone),
+                            vx: startDir * (0.55 + Math.random() * 0.75),
+                            phase: Math.random() * Math.PI * 2,
+                            dragging: false
+                        };
+                        el.style.setProperty("--facing", el._fish.vx >= 0 ? "-1" : "1");
+                        el.style.left = el._fish.x + "px";
+                        el.style.top = el._fish.y + "px";
+
+                        const del = document.createElement("button");
+                        del.type = "button";
+                        del.className = "aq-del";
+                        del.textContent = "×";
+                        del.addEventListener("click", e => { e.stopPropagation(); el.remove(); });
+                        el.appendChild(del);
+
+                        el.addEventListener("mousedown", e => {
+                            if (e.target === del) return;
+                            el._fish.dragging = true;
+                            const ox = e.clientX - el._fish.x;
+                            const oy = e.clientY - el._fish.y;
+                            const mv = ev => {
+                                el._fish.x = Math.max(6, Math.min(tank.clientWidth - 52, ev.clientX - ox));
+                                el._fish.y = Math.max(12, Math.min(tank.clientHeight - 52, ev.clientY - oy));
+                                el.style.left = el._fish.x + "px";
+                                el.style.top = el._fish.y + "px";
+                            };
+                            const up = () => {
+                                el._fish.dragging = false;
+                                document.removeEventListener("mousemove", mv);
+                                document.removeEventListener("mouseup", up);
+                            };
+                            document.addEventListener("mousemove", mv);
+                            document.addEventListener("mouseup", up);
+                        });
+
+                        tank.appendChild(el);
+                    }
+
+                    let lastTs = performance.now();
+                    function animateAquarium(ts) {
+                        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+                        lastTs = ts;
+                        const maxW = tank.clientWidth - 56;
+
+                        for (let i = activeFood.length - 1; i >= 0; i--) {
+                            const p = activeFood[i];
+                            p.y += p.vy * dt * 60;
+                            p.x += Math.sin(ts * 0.004 + p.sway) * 0.35;
+                            p.el.style.left = p.x + "px";
+                            p.el.style.top = p.y + "px";
+                            if (p.y > 410) {
+                                p.el.remove();
+                                activeFood.splice(i, 1);
+                            }
+                        }
+
+                        if (swimmingEnabled) {
+                            document.querySelectorAll('.aq-item[data-kind="fish"]').forEach(el => {
+                                const f = el._fish;
+                                if (!f || f.dragging) return;
+                                const bounds = zoneBounds(el.dataset.zone);
+
+                                if (activeFood.length > 0) {
+                                    let nearest = activeFood[0];
+                                    let bestD = Math.hypot(nearest.x - f.x, nearest.y - f.y);
+                                    for (let j = 1; j < activeFood.length; j++) {
+                                        const d = Math.hypot(activeFood[j].x - f.x, activeFood[j].y - f.y);
+                                        if (d < bestD) { bestD = d; nearest = activeFood[j]; }
+                                    }
+                                    if (bestD < 26) {
+                                        nearest.el.remove();
+                                        activeFood = activeFood.filter(item => item !== nearest);
+                                    } else {
+                                        const desiredVx = nearest.x > f.x ? 1.45 : -1.45;
+                                        f.vx += (desiredVx - f.vx) * 0.04;
+                                        f.y += Math.sign(nearest.y - f.y) * 0.65 * dt * 60;
+                                    }
+                                } else {
+                                    f.phase += dt * 1.9;
+                                    f.y += Math.sin(f.phase) * 0.28 * dt * 60;
+                                    if (f.y < bounds.minY) f.y += (bounds.minY - f.y) * 0.03;
+                                    if (f.y > bounds.maxY) f.y -= (f.y - bounds.maxY) * 0.03;
+                                    const cruise = (f.vx >= 0 ? 1 : -1) * 0.85;
+                                    f.vx += (cruise - f.vx) * 0.02;
+                                }
+
+                                f.x += f.vx * dt * 60;
+                                if (f.x <= 14) {
+                                    f.x = 14;
+                                    f.vx = Math.abs(f.vx);
+                                } else if (f.x >= maxW) {
+                                    f.x = maxW;
+                                    f.vx = -Math.abs(f.vx);
+                                }
+
+                                el.style.setProperty("--facing", f.vx >= 0 ? "-1" : "1");
+                                el.style.left = f.x.toFixed(1) + "px";
+                                el.style.top = f.y.toFixed(1) + "px";
+                            });
+                        }
+
+                        requestAnimationFrame(animateAquarium);
+                    }
+                    requestAnimationFrame(animateAquarium);
+
+                    document.getElementById("aqAddFish").addEventListener("click", () => {
+                        const [em, nm, zn] = document.getElementById("aqFishSelect").value.split("|");
+                        createAqItem(em, nm, zn, "fish");
+                    });
+
+                    document.getElementById("aqAddDeco").addEventListener("click", () => {
+                        const [em, nm, zn] = document.getElementById("aqDecoSelect").value.split("|");
+                        createAqItem(em, nm, zn, "deco");
+                    });
+
+                    waterSel.addEventListener("change", () => {
+                        tank.style.background = waterSel.value;
+                    });
+
+                    swimBtn.addEventListener("click", () => {
+                        swimmingEnabled = !swimmingEnabled;
+                        swimBtn.textContent = swimmingEnabled ? "Plivanje: UKLJUČENO" : "Plivanje: PAUZIRANO";
+                        document.querySelectorAll('.aq-item[data-kind="fish"]').forEach(f => {
+                            f.classList.toggle("is-swimming", swimmingEnabled);
+                        });
+                    });
+
+                    function startBubbles() {
+                        if (bubbleTimer) return;
+                        bubbleBtn.textContent = "Mjehurići: UKLJUČENI";
+                        bubbleTimer = setInterval(() => {
+                            const b = document.createElement("div");
+                            b.className = "aq-bubble";
+                            const sz = 6 + Math.random() * 11;
+                            b.style.width = sz + "px";
+                            b.style.height = sz + "px";
+                            b.style.left = (35 + Math.random() * Math.max(100, tank.clientWidth - 70)) + "px";
+                            tank.appendChild(b);
+                            setTimeout(() => b.remove(), 3300);
+                        }, 340);
+                    }
+
+                    bubbleBtn.addEventListener("click", () => {
+                        if (bubbleTimer) {
+                            clearInterval(bubbleTimer);
+                            bubbleTimer = null;
+                            bubbleBtn.textContent = "Mjehurići";
+                        } else {
+                            startBubbles();
+                        }
+                    });
+
+                    document.getElementById("aqFeed").addEventListener("click", () => {
+                        for (let i = 0; i < 12; i++) {
+                            const fd = document.createElement("div");
+                            fd.className = "aq-food";
+                            const px = 50 + Math.random() * Math.max(120, tank.clientWidth - 100);
+                            const py = 12 + Math.random() * 18;
+                            fd.style.left = px + "px";
+                            fd.style.top = py + "px";
+                            tank.appendChild(fd);
+                            activeFood.push({ el: fd, x: px, y: py, vy: 0.75 + Math.random() * 0.45, sway: Math.random() * 6 });
+                        }
+                    });
+
+                    document.getElementById("aqSave").addEventListener("click", () => {
+                        const state = {
+                            bg: waterSel.value,
+                            items: Array.from(document.querySelectorAll(".aq-item")).map(it => ({
+                                emoji: it.dataset.emoji,
+                                title: it.dataset.title,
+                                zone: it.dataset.zone,
+                                kind: it.dataset.kind,
+                                left: it._fish ? it._fish.x : parseFloat(it.style.left),
+                                top: it._fish ? it._fish.y : parseFloat(it.style.top)
+                            }))
+                        };
+                        localStorage.setItem("ipi_wp1_akvarijum", JSON.stringify(state));
+                        alert("Akvarijum je sačuvan u localStorage.");
+                    });
+
+                    document.getElementById("aqClear").addEventListener("click", () => {
+                        document.querySelectorAll(".aq-item").forEach(el => el.remove());
+                        localStorage.removeItem("ipi_wp1_akvarijum");
+                    });
+
+                    const saved = localStorage.getItem("ipi_wp1_akvarijum");
+                    if (saved) {
+                        const st = JSON.parse(saved);
+                        if (st.bg) { waterSel.value = st.bg; tank.style.background = st.bg; }
+                        (st.items || []).forEach(it => createAqItem(it.emoji, it.title, it.zone, it.kind, it.left, it.top));
+                    } else {
+                        createAqItem("🐠", "Klovn riba", "sredina", "fish", 210, 205);
+                        createAqItem("🐟", "Plava ribica", "povrsina", "fish", 420, 62);
+                        createAqItem("🐡", "Napuhnuta riba", "dno", "fish", 550, 340);
+                        createAqItem("🐠", "Riba leptir", "povrsina", "fish", 150, 82);
+                        createAqItem("🌿", "Morska trava", "dno", "deco", 130, 355);
+                        createAqItem("🪨", "Kamenčići", "dno", "deco", 320, 375);
+                        createAqItem("🪸", "Koral", "sredina", "deco", 480, 240);
+                        createAqItem("🐚", "Školjka", "dno", "deco", 680, 370);
+                    }
+                    startBubbles();
+                })();
+            </script>
         </article>
         <footer>
             <p>&copy; 2025/2026 Internacionalna poslovno-informaciona akademija Tuzla | Web programiranje</p>
