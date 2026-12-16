@@ -12,6 +12,56 @@
         </script>
         <link rel="stylesheet" href="css/izgled.css" type="text/css">
         <link rel="icon" href="favicon.ico">
+        <style>
+            .bingo-controls {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                justify-content: center;
+                align-items: center;
+                margin: 14px auto;
+                max-width: 780px;
+            }
+            .bingo-table td {
+                cursor: pointer;
+                user-select: none;
+                transition: transform 0.12s ease, background-color 0.2s ease, opacity 0.2s ease;
+                vertical-align: middle;
+                width: 20%;
+                height: 92px;
+                position: relative;
+            }
+            .bingo-table td:hover {
+                transform: translateY(-1px);
+            }
+            .bingo-table td.marked {
+                background-color: var(--blue-soft, #dbeafe);
+                font-weight: 700;
+                box-shadow: inset 0 0 0 2px currentColor;
+            }
+            .bingo-table td.free-space {
+                background: var(--blue-soft, #dbeafe);
+                font-weight: 800;
+            }
+            .bingo-status {
+                min-height: 28px;
+                font-weight: 700;
+                margin: 10px auto;
+                max-width: 780px;
+            }
+            .bingo-btn {
+                padding: 8px 16px;
+                border-radius: 8px;
+                border: 1px solid currentColor;
+                background: transparent;
+                color: inherit;
+                cursor: pointer;
+                font-weight: 600;
+            }
+            .bingo-btn:hover {
+                opacity: 0.85;
+            }
+        </style>
     </head>
     <body>
         <header>
@@ -46,21 +96,114 @@
         </header>
         <article style="text-align:center;">
             <h2 style="justify-content:center;">BINGO</h2>
-            <p>Pronađi nekoga ko...</p>
-            <table class="data-table" style="max-width:780px;margin:14px auto;">
+            <p>Pronađi nekoga ko ispunjava uslov i klikni na polje kada skupiš odgovor/potpis.</p>
+
+            <div class="bingo-controls">
+                <button type="button" class="bingo-btn" id="resetBingoBtn">🔄 Nova partija (Reset)</button>
+                <button type="button" class="bingo-btn" id="shuffleBingoBtn">🔀 Izmiješaj polja</button>
+                <span id="bingoCounter">Označeno: 1 / 25</span>
+            </div>
+
+            <div class="bingo-status" id="bingoStatus" aria-live="polite"></div>
+
+            <table class="data-table bingo-table" id="bingoTable" style="max-width:780px;margin:14px auto;">
                 <tbody>
                     <tr><td>Putovao je van zemlje.</td><td>Letio je avionom.</td><td>Ima više od troje braće i sestara.</td><td>Ima pet ili više kućnih ljubimaca.</td><td>Voli jesti kisele krastavce.</td></tr>
                     <tr><td>Igra košarku.</td><td>Voli Disney crtane filmove.</td><td>Voli crtati.</td><td>Voli HTML.</td><td>Zna roniti.</td></tr>
-                    <tr><td>Omiljena boja je narančasta.</td><td>Ne voli plažu.</td><td style="background:var(--blue-soft);font-weight:800;">SLOBODAN PROSTOR</td><td>Dobar je u matematici.</td><td>Nema kućne ljubimce.</td></tr>
+                    <tr><td>Omiljena boja je narančasta.</td><td>Ne voli plažu.</td><td class="free-space marked" data-free="true">SLOBODAN PROSTOR</td><td>Dobar je u matematici.</td><td>Nema kućne ljubimce.</td></tr>
                     <tr><td>Ne voli čokoladu.</td><td>Boji se pauka.</td><td>Voli peći kolačiće.</td><td>Svira instrument.</td><td>Alergičan je na mačke ili pse.</td></tr>
                     <tr><td>Slavi rođendan u oktobru.</td><td>Voli jesti sir.</td><td>Igra online igre.</td><td>Ne voli pizzu.</td><td>Voli pjevati.</td></tr>
                 </tbody>
             </table>
-            <p>Skupi 5 potpisa zaredom — BINGO!</p>
+            <p>Skupi 5 označenih polja zaredom (vodoravno, uspravno ili dijagonalno) — <strong>BINGO!</strong></p>
         </article>
         <footer>
             <p>&copy; 2025/2026 Internacionalna poslovno-informaciona akademija Tuzla | Web programiranje</p>
         </footer>
         <script src="js/projekat-akcije.js"></script>
+        <script>
+            (function () {
+                const table = document.getElementById("bingoTable");
+                const statusEl = document.getElementById("bingoStatus");
+                const counterEl = document.getElementById("bingoCounter");
+                const resetBtn = document.getElementById("resetBingoBtn");
+                const shuffleBtn = document.getElementById("shuffleBingoBtn");
+
+                function getCells() {
+                    return Array.from(table.querySelectorAll("td"));
+                }
+
+                function getGrid() {
+                    return Array.from(table.querySelectorAll("tr")).map((row) =>
+                        Array.from(row.querySelectorAll("td"))
+                    );
+                }
+
+                function countBingoes() {
+                    const grid = getGrid();
+                    const size = grid.length;
+                    let bingoes = 0;
+
+                    // Redovi i kolone
+                    for (let i = 0; i < size; i++) {
+                        if (grid[i].every((td) => td.classList.contains("marked"))) bingoes++;
+                        if (grid.every((row) => row[i].classList.contains("marked"))) bingoes++;
+                    }
+
+                    // Glavna i sporedna dijagonala
+                    if (grid.every((row, idx) => row[idx].classList.contains("marked"))) bingoes++;
+                    if (grid.every((row, idx) => row[size - 1 - idx].classList.contains("marked"))) bingoes++;
+
+                    return bingoes;
+                }
+
+                function updateState() {
+                    const cells = getCells();
+                    const markedCount = cells.filter((td) => td.classList.contains("marked")).length;
+                    const bingoes = countBingoes();
+
+                    counterEl.textContent = `Označeno: ${markedCount} / ${cells.length}`;
+                    statusEl.textContent = bingoes > 0
+                        ? `🎉 BINGO! Ostvareno linija: ${bingoes}`
+                        : "";
+                }
+
+                table.addEventListener("click", (e) => {
+                    const td = e.target.closest("td");
+                    if (!td || td.dataset.free === "true") return;
+                    td.classList.toggle("marked");
+                    updateState();
+                });
+
+                resetBtn.addEventListener("click", () => {
+                    getCells().forEach((td) => {
+                        if (td.dataset.free === "true") {
+                            td.classList.add("marked");
+                        } else {
+                            td.classList.remove("marked");
+                        }
+                    });
+                    updateState();
+                });
+
+                shuffleBtn.addEventListener("click", () => {
+                    const regularCells = getCells().filter((td) => td.dataset.free !== "true");
+                    const texts = regularCells.map((td) => td.textContent);
+
+                    for (let i = texts.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [texts[i], texts[j]] = [texts[j], texts[i]];
+                    }
+
+                    regularCells.forEach((td, idx) => {
+                        td.textContent = texts[idx];
+                        td.classList.remove("marked");
+                    });
+                    updateState();
+                });
+
+                updateState();
+            })();
+        </script>
     </body>
 </html>
